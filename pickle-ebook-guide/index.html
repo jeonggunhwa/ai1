@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script>document.documentElement.classList.add('js');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>일이 많아 번아웃이신 사람에게 전하는 내 손안의 AI 피클 사용법 | 정근화 · 드림페이지</title>
 <meta name="description" content="시키는 대로만 답하는 챗봇에서, 알아서 챙기고 끝내는 나만의 AI 비서로. 내 메일·드라이브·캘린더를 직접 열어 일을 끝내는 AI 비서 '피클'과 함께 일하는 법. 정근화 지음 · 드림페이지 · 103쪽 · 9,900원.">
@@ -388,12 +389,30 @@
   /* reveal */
   .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
   .reveal.in{opacity:1;transform:none}
+  html.js .reveal{opacity:0}
+  html.js .reveal.in{opacity:1}
+  html:not(.js) .reveal{opacity:1;transform:none}
   @media(prefers-reduced-motion:reduce){
     .reveal{opacity:1;transform:none;transition:none}
     .track{transition:none}
     html{scroll-behavior:auto}
   }
   :focus-visible{outline:2.5px solid var(--lime-deep);outline-offset:3px;border-radius:6px}
+
+  /* ---------- print ---------- */
+  @media print{
+    body{background:#fff}
+    header.site{position:static;backdrop-filter:none;box-shadow:none}
+    .reveal,.reveal.in{opacity:1 !important;transform:none !important;transition:none !important}
+    .viewport{overflow:visible}
+    .track{display:block;transform:none !important}
+    .slide{display:block;border-top:1px solid #e5e9ef}
+    .slide:first-child{border-top:0}
+    .deck-dots,.deck-foot,.float-tag,.reset,.hint{display:none}
+    section{padding:26px 0}
+    .deck,.step,.buy,.q,.author{break-inside:avoid}
+    a{text-decoration:none}
+  }
 </style>
 </head>
 <body>
@@ -987,6 +1006,7 @@
 
   /* ---------- reveal on scroll ---------- */
   var revealEls = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+  function showAll(){ revealEls.forEach(function(el){ el.classList.add('in'); }); }
   if ('IntersectionObserver' in window){
     var io = new IntersectionObserver(function(entries){
       entries.forEach(function(en){
@@ -998,8 +1018,15 @@
       io.observe(el);
     });
   } else {
-    revealEls.forEach(function(el){ el.classList.add('in'); });
+    showAll();
   }
+  window.addEventListener('beforeprint', showAll);
+  // 인쇄·캡처 도구처럼 스크롤 없이 전체를 그리는 경우를 위한 안전장치
+  setTimeout(function(){
+    revealEls.forEach(function(el){
+      if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add('in');
+    });
+  }, 1200);
 
   /* ---------- one FAQ open at a time ---------- */
   var faqs = Array.prototype.slice.call(document.querySelectorAll('details.q'));
