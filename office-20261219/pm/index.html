@@ -152,6 +152,14 @@ footer#bar{position:absolute;left:0;right:0;bottom:0;height:52px;padding:0 56px;
 #ogrid button.cur{background:#3b4d2f;border-color:#7d9a5a}
 #ogrid button:hover{border-color:#8fa4b8}
 body.notes #slide{bottom:168px}
+
+#navbtns{position:absolute;right:40px;bottom:62px;display:flex;gap:8px;z-index:4}
+#navbtns button{font:inherit;font-weight:800;font-size:18px;padding:10px 16px;border-radius:12px;border:0;background:rgba(25,45,62,.82);color:#fff;cursor:pointer;min-height:44px}
+#navbtns button:hover{background:#192D3E}
+body.notes #navbtns{bottom:168px}
+#nextHint{padding-right:170px}
+@media (max-width: 700px){ #navbtns{right:14px;bottom:58px} #navbtns button{font-size:16px;padding:9px 12px} #nextHint{padding-right:0;font-size:12px} }
+
 @media print{html,body{overflow:visible;background:#fff}#wrap{position:static}}
 
 .stepno{font-size:15px;font-weight:800;letter-spacing:.06em;color:#8A5A12;margin-bottom:6px}
@@ -342,11 +350,30 @@ document.addEventListener('keydown', (e)=>{
   else if (e.key === 't' || e.key === 'T') { timerRunning = !timerRunning; }
 });
 
+
+function installTapNav(){
+  const frame = $('frame');
+  frame.addEventListener('click', (e)=>{
+    if (e.target.closest('a,button,input,textarea,select,label,.opt,.mbtn,.copy,.copy-mini,.linkbtn,#overlay,#navbtns')) return;
+    const r = frame.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width;
+    go(x < 0.25 ? -1 : 1);
+  });
+  let sx=null, sy=null;
+  frame.addEventListener('touchstart', (e)=>{ if(e.touches.length===1){ sx=e.touches[0].clientX; sy=e.touches[0].clientY; } }, {passive:true});
+  frame.addEventListener('touchend', (e)=>{ if(sx===null) return; const t=e.changedTouches[0]; const dx=t.clientX-sx, dy=t.clientY-sy; sx=null; if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)) go(dx<0?1:-1); }, {passive:true});
+  const b = document.createElement('div');
+  b.id='navbtns';
+  b.innerHTML = '<button type="button" aria-label="이전 장" onclick="go(-1)">‹ 이전</button><button type="button" aria-label="다음 장" onclick="go(1)">다음 ›</button>';
+  frame.appendChild(b);
+}
+
 function init(){
   fit();
   const h = parseInt((location.hash||'').replace('#',''),10);
   if (h >= START && h <= SLIDES[SLIDES.length-1].n) idx = h - START;
   buildOverview();
+  installTapNav();
   render();
   setInterval(tick, 1000);
 }
