@@ -195,8 +195,8 @@
         card.style.setProperty("--mx", mx + "px");
         card.style.setProperty("--my", my + "px");
         if (card.classList.contains("pcard") && !reduceMotion()) {
-          card.style.setProperty("--rx", ((0.5 - my / h) * 3.2).toFixed(2) + "deg");
-          card.style.setProperty("--ry", ((mx / w - 0.5) * 3.2).toFixed(2) + "deg");
+          card.style.setProperty("--rx", ((0.5 - my / h) * 2.2).toFixed(2) + "deg");
+          card.style.setProperty("--ry", ((mx / w - 0.5) * 2.2).toFixed(2) + "deg");
         }
       };
       card.addEventListener("pointermove", function (e) {
@@ -226,8 +226,8 @@
         var r = btn.getBoundingClientRect();
         var dx = e.clientX - (r.left + r.width / 2);
         var dy = e.clientY - (r.top + r.height / 2);
-        var tx = Math.max(-6, Math.min(6, dx * 0.18));
-        var ty = Math.max(-5, Math.min(5, dy * 0.28));
+        var tx = Math.max(-4, Math.min(4, dx * 0.12));
+        var ty = Math.max(-3, Math.min(3, dy * 0.2));
         btn.classList.add("is-magnetic");
         btn.style.transform = "translate(" + tx.toFixed(1) + "px," + ty.toFixed(1) + "px)";
       });
@@ -310,13 +310,14 @@
           var el = hero.querySelector(sel);
           if (el) tl.from(el, vars, pos);
         };
-        add(".eyebrow", { y: 16, opacity: 0, duration: 0.55 }, 0);
-        add("h1", { y: 32, opacity: 0, duration: 0.85 }, "-=.3");
-        add(".hero-lead", { y: 22, opacity: 0, duration: 0.7 }, "-=.55");
-        add(".hero-actions", { y: 18, opacity: 0, duration: 0.6 }, "-=.55");
-        add(".hero-note", { y: 12, opacity: 0, duration: 0.5 }, "-=.5");
-        add(".hero-figure .frame", { y: 40, opacity: 0, scale: 0.965, duration: 1, clearProps: "transform" }, "-=.95");
-        add(".hero-figure figcaption", { y: 12, opacity: 0, duration: 0.5 }, "-=.55");
+        add(".hero-kicker", { y: 10, opacity: 0, duration: 0.55 }, 0);
+        add(".eyebrow", { y: 14, opacity: 0, duration: 0.6 }, 0.06);
+        add("h1", { y: 30, opacity: 0, duration: 0.95 }, "-=.36");
+        add(".hero-lead", { y: 20, opacity: 0, duration: 0.8 }, "-=.62");
+        add(".hero-actions", { y: 16, opacity: 0, duration: 0.7 }, "-=.62");
+        add(".hero-note", { y: 10, opacity: 0, duration: 0.55 }, "-=.55");
+        add(".hero-figure .frame", { y: 34, opacity: 0, scale: 0.98, duration: 1.15, clearProps: "transform" }, "-=.98");
+        add(".hero-figure figcaption", { y: 10, opacity: 0, duration: 0.55 }, "-=.6");
       }
 
       /* 2) 섹션·카드 스크롤 등장 */
@@ -324,14 +325,14 @@
       var revealEls = Array.prototype.slice.call(document.querySelectorAll(revealSel));
       revealEls = revealEls.filter(function (el, i) { return revealEls.indexOf(el) === i; });
       if (revealEls.length) {
-        gsap.set(revealEls, { opacity: 0, y: 26 });
+        gsap.set(revealEls, { opacity: 0, y: 24 });
         ST.batch(revealEls, {
           start: "top 90%",
           once: true,
-          interval: 0.08,
+          interval: 0.09,
           batchMax: 6,
           onEnter: function (batch) {
-            gsap.to(batch, { opacity: 1, y: 0, duration: 0.7, ease: "power2.out", stagger: 0.07, overwrite: true });
+            gsap.to(batch, { opacity: 1, y: 0, duration: 0.9, ease: "power3.out", stagger: 0.08, overwrite: true });
           }
         });
       }
@@ -340,12 +341,12 @@
       var prlx = Array.prototype.slice.call(
         document.querySelectorAll(".hero-figure img, .pcard .thumb img, .case-card .thumb img, .figure img")
       );
-      var speeds = [5, 9, 4, 7];
+      var speeds = [4, 7, 3, 5];
       prlx.forEach(function (img, i) {
         var host = img.closest(".thumb, .frame, .figure");
         if (!host) return;
         var sp = speeds[i % speeds.length];
-        gsap.set(img, { scale: 1.14, transformOrigin: "50% 50%" });
+        gsap.set(img, { scale: 1.12, transformOrigin: "50% 50%" });
         gsap.fromTo(img,
           { yPercent: -sp },
           { yPercent: sp, ease: "none",
@@ -364,7 +365,7 @@
           trigger: el, start: "top 94%", once: true,
           onEnter: function () {
             gsap.to(obj, {
-              v: target, duration: 1.5, ease: "power2.out",
+              v: target, duration: 1.8, ease: "power3.out",
               onUpdate: function () { el.textContent = String(Math.round(obj.v)); },
               onComplete: function () { el.textContent = String(target); }
             });
@@ -380,7 +381,7 @@
       /* 모션 초기화에 실패해도 콘텐츠가 숨겨진 채 남지 않도록 해제한다. */
       try {
         window.gsap.set(
-          ".page-head .inner, .section-head, .statement, .pcard, .icard, .case-card, .mini-card, .step, .net-item, .net-card, .type-block, .figure, .channel, .reqform, .callout, .faq details, .notice-item, .promo-panel, .stat, .cta-inner > div, .hero .eyebrow, .hero h1, .hero-lead, .hero-actions, .hero-note, .hero-figure .frame, .hero-figure figcaption",
+          ".page-head .inner, .section-head, .statement, .pcard, .icard, .case-card, .mini-card, .step, .net-item, .net-card, .type-block, .figure, .channel, .reqform, .callout, .faq details, .notice-item, .promo-panel, .stat, .cta-inner > div, .hero .hero-kicker, .hero .eyebrow, .hero h1, .hero-lead, .hero-actions, .hero-note, .hero-figure .frame, .hero-figure figcaption",
           { clearProps: "all" }
         );
       } catch (e2) {}
